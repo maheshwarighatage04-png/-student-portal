@@ -1,28 +1,70 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import API from "../api";
 
 function SignupPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const navigate = useNavigate();
 
   const handleSignup = async () => {
-    await API.post("/auth/signup", { name, email, password });
-    alert("Signup Successful");
-    navigate("/");
+    setError("");
+    setSuccess("");
+
+    if (name.length < 2 || !email.includes("@") || password.length < 6) {
+      setError("Name min 2 chars, valid email, password min 6 chars");
+      return;
+    }
+
+    // Mock signup
+    localStorage.setItem("signup-success", "true");
+    setSuccess("Signup successful! Redirecting to login...");
+    setTimeout(() => {
+      navigate("/login");
+    }, 1500);
   };
 
   return (
-    <div>
-      <h2>Signup</h2>
+    <div className="page-container">
+      <div className="auth-form">
+        <h2 className="page-title">Create Account</h2>
 
-      <input placeholder="Name" onChange={(e) => setName(e.target.value)} />
-      <input placeholder="Email" onChange={(e) => setEmail(e.target.value)} />
-      <input placeholder="Password" type="password" onChange={(e) => setPassword(e.target.value)} />
+        {error && <div className="error-message">{error}</div>}
+        {success && <div className="success-message">{success}</div>}
 
-      <button onClick={handleSignup}>Signup</button>
+        <div className="form-group">
+          <input 
+            className="form-field" 
+            placeholder="Full Name" 
+            value={name}
+            onChange={(e) => setName(e.target.value)} 
+          />
+          <input 
+            className="form-field" 
+            type="email"
+            placeholder="Email" 
+            value={email}
+            onChange={(e) => setEmail(e.target.value)} 
+          />
+          <input 
+            className="form-field" 
+            type="password" 
+            placeholder="Password" 
+            value={password}
+            onChange={(e) => setPassword(e.target.value)} 
+          />
+        </div>
+
+        <button className="submit-btn" onClick={handleSignup}>
+          Sign Up
+        </button>
+
+        <p className="nav-link" onClick={() => navigate("/login")}>
+          Already have an account? Login
+        </p>
+      </div>
     </div>
   );
 }
